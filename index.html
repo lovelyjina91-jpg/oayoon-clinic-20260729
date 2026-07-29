@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오아윤 오답 클리닉 · 영핏 지나티처</title>
+<style>
+:root{--teal:#0f766e;--teal-l:#e6f2f1;--ink:#1f2937;--gray:#6b7280;--bg:#f4f7f7;--ok:#15803d;--ok-bg:#ecfdf3;--no:#b45309;--no-bg:#fff7ed;--line:#e5e7eb;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-text-size-adjust:100%;}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 60px;}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 14px;}
+.brand{font-weight:800;color:var(--teal);font-size:15px;}
+.brand small{color:var(--gray);font-weight:600;}
+.pill{font-size:12px;color:var(--gray);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:0 2px 10px rgba(15,118,110,.06);}
+.progress{height:8px;background:#e2ecea;border-radius:99px;overflow:hidden;margin:0 0 16px;}
+.progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s;}
+h1{font-size:22px;margin-bottom:8px;}
+h2{font-size:18px;margin-bottom:10px;}
+.sub{color:var(--gray);font-size:14px;margin-bottom:18px;}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px;margin-bottom:12px;}
+.tag.concept{background:var(--teal-l);color:var(--teal);}
+.tag.reason{background:#fef3c7;color:#92400e;}
+.tag.qtag{background:#eef2ff;color:#4338ca;}
+.passage{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;margin-bottom:14px;}
+.note{color:var(--gray);font-size:13px;margin-top:10px;}
+.qtext{font-size:16px;font-weight:700;margin-bottom:14px;white-space:pre-line;}
+.choices button{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:10px;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .12s;}
+.choices button:active{transform:scale(.985);}
+.choices button.sel-ok{border-color:var(--ok);background:var(--ok-bg);}
+.choices button.sel-no{border-color:var(--no);background:var(--no-bg);}
+.cnum{font-weight:800;color:var(--teal);margin-right:6px;}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;margin-top:8px;}
+.btn:disabled{background:#c7d5d3;cursor:default;}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal);}
+.concept-body,.reason-body{font-size:15px;}
+.concept-body b,.reason-body b{color:var(--teal);}
+.reason-body .was{background:#fff7ed;border:1px dashed #f0c48c;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;}
+.big{font-size:40px;font-weight:800;color:var(--teal);text-align:center;margin:10px 0 2px;}
+.center{text-align:center;}
+input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;font-family:inherit;margin:10px 0 4px;}
+input[type=text]:focus{outline:none;border-color:var(--teal);}
+.review{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;font-size:14px;}
+.review .rq{font-weight:700;margin-bottom:6px;}
+.review .rmark{font-weight:800;}
+.review .rmark.o{color:var(--ok);} .review .rmark.x{color:var(--no);}
+.review .rexp{background:var(--teal-l);border-radius:10px;padding:10px 12px;margin-top:8px;color:#134e4a;}
+.copybox{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;margin:12px 0;color:var(--gray);}
+.footer{text-align:center;color:var(--gray);font-size:12px;margin-top:26px;}
+.secbadge{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;font-size:12px;font-weight:700;padding:3px 10px;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">영핏 <small>영어를핏하다</small></div>
+    <div class="pill">오아윤 오답 클리닉</div>
+  </div>
+  <div class="progress" id="pbar" style="display:none"><i id="pfill" style="width:0%"></i></div>
+  <div id="app"></div>
+  <div class="footer">영핏 지나티처 · 오답 클리닉</div>
+</div>
+<script>
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try { await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body }); return true; }
+    catch (e2) { return false; }
+  }
+}
+
+var SECTIONS = [
+{ id:"p1", title:"영역 1 · 명사와 개수 세기", short:"영역1 명사", items:[
+
+{t:"c", title:"명사가 뭐예요?", html:"사람·동물·물건·장소의 <b>'이름'</b>이 되는 말이 명사예요.<br><br>눈에 보이지 않아도 이름이면 명사! <b>dream(꿈), help(도움), health(건강), love(사랑)</b> 모두 명사예요.<br><br>반대로 <b>'~하다'</b>처럼 움직임이나 상태를 나타내면 <b>동사</b>예요. go(가다), loves(사랑하다), rises(떠오르다)는 동사!"},
+
+{t:"r", title:"help는 명사일까?", html:"<div class='was'>문제: I need your <u>help</u>. — 밑줄 친 부분이 명사이면 O, 아니면 X<br>아윤이의 답: <b>X</b></div>help는 '도움'이라는 <b>이름</b>이라서 <b>명사(O)</b>예요! '돕다(help하다)'로 쓰일 때만 동사예요. 이 문장에서는 your(너의) 뒤에 왔으니까 '너의 도움' = 명사랍니다."},
+
+{t:"q", q:"다음 중 밑줄 친 단어가 명사인 것은?", choices:["We <u>go</u> to school together.","I have a <u>dream</u>.","She <u>loves</u> her cat.","The sun <u>rises</u> every day."], a:1, exp:"dream(꿈)은 눈에 안 보여도 '이름'이니까 명사예요! go(가다), loves(사랑하다), rises(떠오르다)는 모두 '~하다' 움직임을 나타내는 동사랍니다."},
+
+{t:"q", q:"다음 중 명사인 것은?", choices:["run (달리다)","happy (행복한)","health (건강)","slowly (천천히)"], a:2, exp:"health(건강)는 '이름'이니까 명사! run은 동사, happy는 형용사, slowly는 부사예요. help(도움), peace(평화)처럼 눈에 안 보이는 이름들도 다 명사라는 것, 기억해요!"},
+
+{t:"r", title:"banker와 evening도 명사!", html:"<div class='was'>문제: Jim is a <u>banker</u>. / She plays the guitar in the <u>evening</u>.<br>아윤이의 답: 명사가 아니다(X)</div>banker(은행원)는 <b>사람의 이름</b>, evening(저녁)은 <b>시간의 이름</b>이라서 둘 다 명사예요! 앞에 a나 the가 붙어 있으면 '아, 명사구나!' 하고 알아챌 수 있어요."},
+
+{t:"q", q:"Jim is a banker. — 이 문장에서 명사끼리 짝지은 것은?", choices:["Jim, banker","is, banker","Jim, is","a, is"], a:0, exp:"Jim(사람 이름)과 banker(은행원)가 명사예요. is는 be동사, a는 관사랍니다. a banker처럼 a 뒤에는 항상 명사가 와요!"},
+
+{t:"q", q:"She plays the guitar in the evening. — 이 문장에서 명사끼리 짝지은 것은?", choices:["plays, evening","guitar, evening","She, plays","the, in"], a:1, exp:"guitar(기타)와 evening(저녁)이 명사예요. 저녁, 아침, 여름 같은 '시간의 이름'도 명사라는 것! plays는 동사, She는 대명사예요."},
+
+{t:"c", title:"셀 수 없는 명사 세는 법", html:"<b>bread, cheese, paper, water, coffee, soup</b> 같은 명사는 하나, 둘 셀 수 없어요. 그래서 <b>-s도 못 붙이고, a/an도 못 붙여요.</b><br><br>대신 단위를 빌려서 세요!<br>· a slice of bread (빵 한 조각)<br>· a piece of cake (케이크 한 조각)<br>· a bottle of water (물 한 병)<br>· a cup of coffee (커피 한 잔)<br>· a glass of juice (주스 한 컵)<br>· a bowl of soup (수프 한 그릇)<br><br>⭐ 둘 이상이면 <b>단위에만 -s</b>: two slice<b>s</b> of bread. bread에는 절대 -s를 붙이지 않아요!"},
+
+{t:"r", title:"breads는 없어요!", html:"<div class='was'>문제: My sister eats (bread / a slice of breads) every day.<br>아윤이의 답: a slice of bread<b>s</b></div>bread는 셀 수 없는 명사라서 <b>-s를 붙일 수 없어요.</b> 'a slice of bread(빵 한 조각)' 아니면 그냥 'bread'라고 써요. -s는 bread가 아니라 단위(slice)에 붙이는 거예요!"},
+
+{t:"q", q:"알맞은 것을 고르세요.\nMy brother eats ___ every morning.", choices:["a breads","breads","bread","two bread"], a:2, exp:"bread는 셀 수 없는 명사라서 -s도, a도 붙일 수 없어요. 그냥 bread가 정답! 세고 싶으면 a slice of bread처럼 단위를 빌려요."},
+
+{t:"q", q:"알맞은 것을 고르세요.\nI put ___ in my sandwich.", choices:["a cheese","a slice of cheese","cheeses","a slice of cheeses"], a:1, exp:"cheese는 셀 수 없으니 a cheese, cheeses 모두 안 돼요. 단위를 빌린 a slice of cheese(치즈 한 장)가 정답! -s는 cheese에 절대 붙이지 않아요."},
+
+{t:"r", title:"ten이면 slices!", html:"<div class='was'>문제: The cook has ten ___. (slice, bread)<br>아윤이의 답: ten <b>slice</b> of bread</div>숫자가 2 이상이면 <b>단위에 -s</b>를 꼭 붙여요! ten <b>slices</b> of bread(빵 열 조각). 규칙은 딱 하나: <b>숫자 2 이상 → 단위+s, 뒤의 명사는 그대로!</b>"},
+
+{t:"q", q:"The cook has ten ___. (slice, bread)", choices:["slice of bread","slices of bread","slices of breads","slice of breads"], a:1, exp:"ten(10)이니까 단위 slice에 -s → slices! 그리고 bread에는 -s를 붙이지 않아요. 그래서 ten slices of bread가 정답이에요."},
+
+{t:"q", q:"Beth needs two ___ for the salad. (slice, cheese)", choices:["slice of cheese","slices of cheeses","slices of cheese","slice of cheeses"], a:2, exp:"two니까 slices! cheese는 셀 수 없으니 그대로! → two slices of cheese. '단위에만 -s' 규칙만 기억하면 다 풀려요."},
+
+{t:"r", title:"two bottles!", html:"<div class='was'>문제: There are two ___ in the refrigerator. (bottle, wine)<br>아윤이의 답: two <b>bottle</b> of wine</div>two니까 <b>bottles</b>! 병(bottle)이 두 개인 거니까 bottle에 -s를 붙여요. → two <b>bottles</b> of wine. water, cola도 똑같아요: three bottles of water."},
+
+{t:"q", q:"There are two ___ in the refrigerator. (bottle, wine)", choices:["bottle of wine","bottles of wine","bottles of wines","bottle of wines"], a:1, exp:"two니까 bottle에 -s → bottles! wine은 셀 수 없으니 그대로예요. two bottles of wine(와인 두 병)이 정답!"},
+
+{t:"q", q:"I want three ___. (bottle, water)", choices:["bottle of water","bottles of waters","bottles of water","bottle of waters"], a:2, exp:"three니까 bottles! water에는 -s 금지! → three bottles of water(물 세 병). 사진 문제에서 틀렸던 그 문제, 이제 완벽하죠?"},
+
+{t:"r", title:"two pieces!", html:"<div class='was'>문제: There are two ___ on the plate. (piece, cake)<br>아윤이의 답: two <b>piece</b> of cake</div>two니까 <b>pieces</b>! → two <b>pieces</b> of cake(케이크 두 조각). paper(종이)도 똑같이 four <b>pieces</b> of paper라고 써요."},
+
+{t:"q", q:"There are two ___ on the plate. (piece, cake)", choices:["piece of cake","pieces of cake","pieces of cakes","piece of cakes"], a:1, exp:"two니까 piece에 -s → pieces! cake는 그대로! two pieces of cake(케이크 두 조각)가 정답이에요."},
+
+{t:"q", q:"I need three ___ for the report. (piece, paper)", choices:["piece of paper","pieces of papers","pieces of paper","piece of papers"], a:2, exp:"three니까 pieces! paper는 셀 수 없으니 -s 금지! → three pieces of paper(종이 세 장). 시물함 문제도 마찬가지: ten pieces of paper!"},
+
+{t:"r", title:"two cups!", html:"<div class='was'>문제: Ron has two ___ every day. (cup, cocoa)<br>아윤이의 답: two <b>cup</b> of cocoa</div>two니까 <b>cups</b>! → two <b>cups</b> of cocoa(코코아 두 잔). 그리고 한국어 문제에 '두 잔'이 있으면 영어에도 꼭 two cups를 써야 해요. '그는 두 잔의 커피를 만든다' → He makes <b>two cups of</b> coffee."},
+
+{t:"q", q:"Ron has two ___ every day. (cup, cocoa)", choices:["cup of cocoa","cups of cocoa","cups of cocoas","cup of cocoas"], a:1, exp:"two니까 cups! cocoa는 그대로! two cups of cocoa(코코아 두 잔)가 정답이에요. 이제 단위 문제는 자신 있죠?"},
+
+{t:"q", q:"그는 우리를 위해 두 잔의 커피를 만든다.\n→ He makes ___ for us.", choices:["coffee","two coffees","two cups of coffee","cup of coffee"], a:2, exp:"한국어에 '두 잔의'가 있으니 영어에도 꼭 two cups of를 써요! coffee만 쓰면 '두 잔'이 사라져 버려요. 문제의 한국어를 끝까지 다 옮기는 것이 포인트!"},
+
+{t:"r", title:"a 뒤에는 딱 하나!", html:"<div class='was'>문제: 엄마는 매일 당근 한 개를 드신다. (carrot)<br>아윤이의 답: Mom eats a carrot<b>s</b> every day.</div>a는 '한 개'라는 뜻이라서 <b>a 뒤에는 반드시 단수(하나)</b>가 와요! a carrot<b>s</b>처럼 a와 -s를 같이 쓰면 '한 개'와 '여러 개'가 싸우게 돼요. → a carrot!"},
+
+{t:"q", q:"엄마는 매일 당근 한 개를 드신다.\n→ Mom eats ___ every day. (carrot)", choices:["a carrots","a carrot","carrots a","an carrot"], a:1, exp:"a 뒤에는 딱 하나, 단수만! a carrot이 정답이에요. carrot은 '커' 자음 소리로 시작하니까 an이 아니라 a를 써요."},
+
+{t:"q", q:"탁자 위에 달걀 하나가 있다.\n→ There is ___ on the table. (egg)", choices:["a egg","an eggs","an egg","eggs"], a:2, exp:"egg는 '에그' 모음 소리로 시작하니까 an! 그리고 '하나'니까 단수 egg! → an egg가 정답이에요."}
+
+]},
+{ id:"p2", title:"영역 2 · a/an과 문장 만들기", short:"영역2 a/an·문장", items:[
+
+{t:"c", title:"a와 an 고르는 법", html:"뒤에 오는 단어의 <b>첫 '소리'</b>가 아·에·이·오·우(모음)면 <b>an</b>, 나머지는 <b>a</b>!<br><br>· an <b>e</b>gg(에그), an <b>ea</b>gle(이글), an <b>o</b>nion(어니언), an <b>a</b>ctor(액터), an <b>o</b>ld lady<br>· a cat, a book, a singer<br><br>⭐ a에는 <b>'~마다'</b>라는 뜻도 있어요!<br>twice <b>a</b> day = 하루에 두 번 / once <b>a</b> month = 한 달에 한 번 / three times <b>a</b> week = 일주일에 세 번"},
+
+{t:"c", title:"문장의 필수 재료", html:"모든 문장에는 <b>주어 1개 + 동사 딱 1개</b>가 꼭 필요해요!<br><br>· am, is, are(be동사)도 어엿한 동사예요.<br>· 동사가 없어도 ✕, 두 개가 겹쳐도 ✕!<br><br>그리고 <b>대문자 규칙</b>:<br>· 문장의 첫 글자는 항상 대문자! (she is → <b>S</b>he is)<br>· 언어·나라 이름도 대문자! (english → <b>E</b>nglish)"},
+
+{t:"c", title:"to의 두 얼굴", html:"① <b>동사 앞 to</b>: '~하는 것'<br>want <b>to become</b> a singer = 가수가 되는 것을 원한다<br>want 뒤에 동사가 또 오면 <b>꼭 to</b>를 붙여요!<br><br>② <b>장소 앞 to</b>: '~로, ~에'<br>go <b>to the gym</b> = 체육관에 가다<br>어디로 가는지 방향을 알려주는 to예요. go 뒤에 장소가 오면 to the를 잊지 마요!"},
+
+{t:"r", title:"an eagle, in the sky!", html:"<div class='was'>문제: 우리는 하늘에서 독수리 한 마리를 본다.<br>아윤이의 답: We see <b>a</b> eagle <b>on</b> the sky.</div>eagle은 '<b>이</b>글' 모음 소리로 시작 → <b>an</b> eagle! 그리고 on은 표면에 붙어 있을 때, in은 공간 안에 있을 때 써요. 하늘은 커다란 공간이니까 <b>in</b> the sky!"},
+
+{t:"q", q:"우리는 하늘에서 독수리 한 마리를 본다.\n→ We see ___ in the sky.", choices:["a eagle","an eagle","eagle","an eagles"], a:1, exp:"eagle은 '이글' 모음 소리로 시작하니까 an eagle! 한 마리니까 단수로 써요. a/an은 첫 글자가 아니라 첫 '소리'로 정한다는 것, 잊지 마요!"},
+
+{t:"q", q:"빈칸에 알맞은 것은?\nBirds are flying ___ the sky.", choices:["on","in","at","under"], a:1, exp:"하늘은 커다란 공간이라서 그 '안'을 날아다니는 거예요 → in the sky! on은 책상 위(on the desk)처럼 표면에 붙어 있을 때 써요."},
+
+{t:"r", title:"'두 컵의'를 빠뜨리지 마요!", html:"<div class='was'>문제: 나는 하루에 두 컵의 탄산음료를 마신다.<br>아윤이의 답: I drink spickling twice a day.</div>한국어 문제에 있는 <b>'두 컵의'(two cups of)</b>가 영어에서 빠졌어요! 그리고 탄산음료는 <b>soda</b>예요. 문제의 한국어를 끝까지 읽고 <b>하나도 빠짐없이</b> 영어로 옮기는 연습을 해요. → I drink two cups of soda twice a day."},
+
+{t:"q", q:"나는 하루에 두 컵의 탄산음료를 마신다.\n→ I drink ___ twice a day.", choices:["soda","two cup of soda","two cups of soda","sodas"], a:2, exp:"'두 컵의'가 있으니 two cups of soda! two니까 cups에 -s를 붙이고, soda는 셀 수 없으니 그대로 둬요. 한국어를 다 옮겼는지 마지막에 꼭 확인!"},
+
+{t:"q", q:"그는 일주일에 두 번 테니스를 친다.\n→ He plays tennis twice ___ week.", choices:["a","an","the","of"], a:0, exp:"'~마다'의 a! twice a week = 일주일에 두 번이에요. week은 '위크' 자음 소리로 시작하니까 a를 써요. once a month(한 달에 한 번)도 같은 친구!"},
+
+{t:"r", title:"visit와 invite는 달라요!", html:"<div class='was'>문제: 그들은 한 달에 두 번 그들의 할머니를 방문한다.<br>아윤이의 답: They <b>invite</b> their grandmother twice a month.</div><b>visit = 방문하다(찾아가다)</b>, <b>invite = 초대하다(우리 집에 부르다)</b>! 뜻이 반대 방향이에요. 할머니께 찾아가는 거니까 visit을 써요."},
+
+{t:"q", q:"그들은 한 달에 두 번 그들의 할머니를 방문한다.\n→ They ___ their grandmother twice a month.", choices:["invite","visit","invent","arrive"], a:1, exp:"'방문하다(찾아가다)'는 visit! invite는 '초대하다', invent는 '발명하다'예요. visit(내가 간다) ↔ invite(상대를 부른다), 방향으로 기억해요!"},
+
+{t:"q", q:"나는 내 친구를 생일 파티에 초대한다.\n→ I ___ my friend to the birthday party.", choices:["visit","invite","go","become"], a:1, exp:"'초대하다'는 invite! 친구를 파티로 부르는 거니까요. 참고로 '초대(명사)'는 invitation — I got an invitation(나는 초대장을 받았다)이라고 써요."},
+
+{t:"r", title:"양파는 onion!", html:"<div class='was'>문제: 너는 이 요리법에 양파 한 개가 필요하다.<br>아윤이의 답: You need an <b>onine</b> for this recipe.</div>철자 주의! 양파는 <b>onion</b>(어니언)이에요. o-n-i-o-n. 모음 소리로 시작하니까 <b>an onion</b>! 단어학습에서도 onine이라고 썼으니 오늘 확실히 외워요."},
+
+{t:"q", q:"너는 이 요리법에 양파 한 개가 필요하다.\n→ You need ___ for this recipe.", choices:["an onine","a onion","an onion","onions"], a:2, exp:"양파는 onion! '어니언' 모음 소리로 시작하니까 an onion이에요. '한 개'니까 단수로! recipe(요리법)라는 단어도 같이 기억해요."},
+
+{t:"q", q:"'양파'의 올바른 철자는?", choices:["onine","onien","oinon","onion"], a:3, exp:"o-n-i-o-n, onion! '어니언'이라고 소리 내면서 외우면 안 헷갈려요. onion 앞에는 an을 쓴다는 것도 세트로 기억!"},
+
+{t:"r", title:"want to become an actor in the future!", html:"<div class='was'>문제: 나는 미래에 배우가 되고 싶다.<br>아윤이의 답: I want become a actor on future.</div>함정이 세 개나 있었어요!<br>① want 뒤에 동사가 오면 <b>to</b>: want <b>to</b> become<br>② actor는 '액터' 모음 소리 → <b>an</b> actor<br>③ '미래에'는 <b>in the future</b><br>→ I want to become an actor in the future."},
+
+{t:"q", q:"나는 미래에 배우가 되고 싶다.\n→ I want ___ an actor in the future.", choices:["become","to become","becomes","becoming"], a:1, exp:"want 뒤에 동사가 또 오면 꼭 to를 붙여요! want to become(되는 것을 원하다 = 되고 싶다). to가 없으면 한 문장에 동사가 2개가 되어 버려요."},
+
+{t:"q", q:"빈칸에 알맞은 것은?\nI want to become ___ in the future.", choices:["a actor","an actor","actor","an actors"], a:1, exp:"actor는 '액터' 모음 소리로 시작하니까 an actor! 그리고 '미래에'는 in the future — on이 아니라 in이라는 것도 같이 기억해요!"},
+
+{t:"r", title:"대문자 3형제: She, English, a student", html:"<div class='was'>문제: 그녀는 영어 선생님이고 그는 학생이다.<br>아윤이의 답: <b>s</b>he is an <b>e</b>nglish teacher and he is student.</div>① 문장 첫 글자는 대문자 → <b>S</b>he<br>② 언어 이름은 항상 대문자 → <b>E</b>nglish<br>③ 학생 '한 명'이니까 → a student<br>→ She is an English teacher and he is a student."},
+
+{t:"q", q:"올바른 문장은?", choices:["she is an English teacher.","She is an english teacher.","She is an English teacher.","She is a English teacher."], a:2, exp:"문장 첫 글자 She는 대문자, 언어 이름 English도 대문자! English는 '잉글리쉬' 모음 소리로 시작하니까 an을 써요. 세 가지가 모두 맞은 것은 하나뿐이에요."},
+
+{t:"q", q:"그는 학생이다.\n→ 올바른 문장은?", choices:["He is student.","He is a student.","he is a student.","He is an student."], a:1, exp:"학생 '한 명'이니까 a student! student는 '스튜던트' 자음 소리라서 an이 아니라 a예요. 그리고 문장 첫 글자 He는 대문자!"},
+
+{t:"r", title:"동사가 없으면 문장이 아니에요!", html:"<div class='was'>문제: 그 책은 한 엘프에 관한 것이다.<br>아윤이의 답: The book about an elf. <b>(동사가 없어요!)</b></div>모든 문장엔 동사가 꼭 1개 필요해요. 주어가 The book이니까 be동사 <b>is</b>를 넣어요. → The book <b>is</b> about an elf. '~이다'로 끝나는 한국어를 보면 be동사(am/is/are)를 떠올려요!"},
+
+{t:"q", q:"그 책은 한 엘프에 관한 것이다.\n→ 올바른 문장은?", choices:["The book about an elf.","The book is about an elf.","The book are about an elf.","The book is about elf."], a:1, exp:"동사 is가 꼭 있어야 해요! 주어 The book은 하나니까 is(are 아님), elf는 '엘프' 모음 소리니까 an elf예요. 동사 있는지 확인하는 습관, 최고예요!"},
+
+{t:"q", q:"다음 중 동사가 없는 틀린 문장은?", choices:["Janet is an active girl.","I have a daughter.","The dog very cute.","We have an egg."], a:2, exp:"The dog very cute.에는 동사가 없어요! The dog is very cute.라고 is를 넣어야 해요. 나머지 문장에는 is, have라는 동사가 다 들어 있죠?"},
+
+{t:"r", title:"'너는'은 You!", html:"<div class='was'>문제: 너는 가수가 되고 싶어 한다.<br>아윤이의 답: <b>Your</b> want become a singer.</div>'너는'은 <b>You</b>, '너의'는 <b>Your</b>! 주어 자리에는 You를 써요. 그리고 want 뒤 동사엔 to → You want <b>to</b> become a singer. 배우 문제와 똑같은 규칙이에요!"},
+
+{t:"q", q:"너는 가수가 되고 싶어 한다.\n→ 올바른 문장은?", choices:["Your want to become a singer.","You want become a singer.","You want to become a singer.","You wants to become a singer."], a:2, exp:"'너는' = You(Your는 '너의')! want 뒤에는 to become! 주어가 You일 때 동사는 want 그대로(wants 아님)예요. 세 규칙이 다 맞은 문장은 하나!"},
+
+{t:"q", q:"빈칸에 알맞은 짝은?\n___ are kind. / This is ___ book.", choices:["You / Your","Your / You","You / You","Your / Your"], a:0, exp:"'너는 친절하다' → You are kind. '이것은 너의 책이다' → your book. You(너는)는 주어 자리에, Your(너의)는 명사 앞에 써요!"},
+
+{t:"r", title:"두 명이면 There are!", html:"<div class='was'>문제: 공원에는 한 남자와 한 늙은 여자가 있다. / 그 공원에 노부인이 한 명 있다.<br>아윤이의 답: There are a man and an old woman (배열 순서 아쉬움) / There is (쓰다가 멈춤)</div>· 한 명+한 명=<b>두 명</b>이니까 <b>There are</b> an old man and an old woman in the park.<br>· 노부인 '한 명'이면 <b>There is an old lady</b> in the park. (노부인 = old lady!)<br>There is는 하나, There are는 둘 이상!"},
+
+{t:"q", q:"공원에 한 늙은 남자와 한 늙은 여자가 있다.\n→ ___ an old man and an old woman in the park.", choices:["There is","There are","They are","It is"], a:1, exp:"한 명+한 명=두 명이니까 There are! old man도 old woman도 '올드' 모음 소리라서 둘 다 an을 써요. There is는 하나일 때만!"},
+
+{t:"q", q:"그 공원에 노부인이 한 명 있다.\n→ There is ___ in the park.", choices:["an old lady","old lady","a old lady","an old ladies"], a:0, exp:"노부인 = old lady! '올드' 모음 소리로 시작하니까 an old lady예요. 한 명이니까 단수 lady(ladies 아님)! 지난번에 멈췄던 문제, 이제 끝까지 쓸 수 있죠?"},
+
+{t:"r", title:"go to the gym!", html:"<div class='was'>문제: 나는 일주일에 세 번 그 체육관에 간다.<br>아윤이의 답: I go <b>gym</b> three times a week.</div>장소로 갈 때는 <b>go to the + 장소</b>! → I go <b>to the</b> gym three times a week. 이 to는 '~로'라는 방향의 to예요. go to the dentist(치과에 가다)도 똑같아요!"},
+
+{t:"q", q:"나는 일주일에 세 번 그 체육관에 간다.\n→ I go ___ three times a week.", choices:["gym","to gym","to the gym","the gym"], a:2, exp:"장소로 갈 땐 go to the gym! to(~로)와 the를 함께 써요. three times a week(일주일에 세 번)의 a도 '~마다'라는 뜻이라는 것, 이제 보이죠?"},
+
+{t:"q", q:"그녀는 한 달에 한 번 치과에 간다.\n→ She goes ___ once a month.", choices:["to the dentist","the dentist","dentist","to dentist"], a:0, exp:"go to the dentist = 치과(의사)에게 가다! 장소·사람에게 갈 때는 to the를 세트로 써요. once a month(한 달에 한 번)의 a도 '~마다'!"}
+
+]},
+{ id:"p3", title:"영역 3 · 독해와 어휘", short:"영역3 독해·어휘", items:[
+
+{t:"c", title:"가리키는 말(She, It) 찾는 법", html:"밑줄 친 <b>She/He/It</b>이 나오면 <b>바로 앞 문장</b>을 봐요!<br><br>지문에 사람이나 동물이 <b>둘</b> 나오면, 밑줄마다 '이건 누구지?'를 연필로 표시하면서 읽어요.<br><br>⭐ 나머지 넷과 <b>다른 하나</b>를 찾는 문제는, 각 밑줄 옆에 이름을 쓰고 비교하면 실수가 없어요!"},
+
+{t:"r", title:"체스 나이트 문제, 왜 헷갈렸을까?", html:"<div class='was'>문제: 밑줄 친 부분이 가리키는 대상이 나머지 넷과 다른 것은? (체스의 나이트 지문)</div>지문에 <b>'체스의 나이트'</b>와 <b>'중세 시대의 기사'</b> 둘이 나왔어요. ①jump over(뛰어넘기)는 체스 나이트, ②③traveled(여행했다)는 중세 기사의 행동이에요. 밑줄마다 '누구 이야기?'를 표시하며 읽으면 헷갈리지 않아요!"},
+
+{t:"q", p:"Coco is Mia's cat. ① <u>She</u> is small and white. Mia comes home at three every day. ② <u>She</u> opens the door, and Coco runs to her. ③ <u>She</u> jumps on Mia's bed. ④ <u>She</u> sleeps there all day.", q:"밑줄 친 She가 가리키는 대상이 나머지 셋과 다른 것은?", choices:["①","②","③","④"], a:1, noshuffle:true, exp:"②의 She는 문을 열어 주는 사람 = Mia(미아)예요! ①(작고 하얀), ③(침대에 폴짝), ④(하루 종일 잠)는 모두 고양이 Coco. 밑줄 바로 앞뒤 행동을 보고 '누구?'를 표시하며 읽으면 보여요!"},
+
+{t:"q", p:"Ben has a robot, Toby. ① <u>It</u> cleans Ben's room every day. Ben also has an old clock. ② <u>It</u> rings every morning. ③ <u>It</u> wakes Ben up at seven. ④ <u>It</u> is very loud.", q:"밑줄 친 It이 가리키는 대상이 나머지 셋과 다른 것은?", choices:["①","②","③","④"], a:0, noshuffle:true, exp:"①의 It은 방을 청소하는 로봇 Toby! ②(아침마다 울리고), ③(7시에 깨우고), ④(시끄러운)는 모두 오래된 시계(clock)예요. 두 물건이 나오면 밑줄마다 이름을 붙여 보세요!"},
+
+{t:"r", title:"내용일치 문제는 하나하나 대조!", html:"<div class='was'>문제: 개의 조상 지문 — 글의 내용과 일치하지 <u>않는</u> 것은?</div>내용일치 문제는 보기 ①~⑤를 <b>하나씩 지문과 맞춰보는 게임</b>이에요. 지문에서 근거 문장을 찾아 밑줄을 긋고, <b>지문에 없거나 반대인 보기</b>가 정답! 느낌으로 고르지 말고 꼭 지문으로 돌아가서 확인해요."},
+
+{t:"q", p:"Cats sleep a lot. They sleep about 15 hours a day. Baby cats sleep even more. They sleep about 20 hours. Cats like to sleep in warm places.", q:"글의 내용과 일치하지 않는 것은?", choices:["고양이는 잠을 많이 잔다.","고양이는 하루에 약 15시간 잔다.","아기 고양이는 어른 고양이보다 적게 잔다.","고양이는 따뜻한 곳에서 자는 것을 좋아한다."], a:2, exp:"지문에 'Baby cats sleep even more(아기 고양이는 훨씬 더 많이 잔다)'라고 했으니 '적게 잔다'는 반대예요! 이렇게 지문과 반대인 보기가 정답이 돼요."},
+
+{t:"q", p:"Bees make honey. They visit many flowers every day. One bee visits about 1,000 flowers a day. Bees dance to talk to each other.", q:"글의 내용과 일치하지 않는 것은?", choices:["벌은 꿀을 만든다.","벌은 매일 많은 꽃을 찾아간다.","벌은 소리를 질러 서로 대화한다.","벌 한 마리는 하루에 약 1,000송이의 꽃을 찾아간다."], a:2, exp:"지문에는 'Bees dance to talk(춤을 춰서 대화한다)'라고 했어요. '소리를 질러'는 지문과 달라요! visit(찾아가다), each other(서로)도 같이 기억해요."},
+
+{t:"c", title:"주어 옆 꾸미개 묶기", html:"주어 뒤에 붙는 말들은 전부 <b>꾸미개</b>예요. 괄호로 묶으면 진짜 주어와 동사가 딱 보여요!<br><br>① <b>전치사구</b>: People <b>(with a lot of experience)</b> will get better jobs.<br>→ (경험이 많은) 사람들은 더 좋은 직업을 얻을 것이다<br><br>② <b>콤마 동격</b>: Liam<b>, my favorite movie star,</b> sang a song.<br>→ 내가 가장 좋아하는 영화배우<b>인</b> 리암<br><br>③ <b>such as ~</b>: Fruits<b>, such as oranges,</b> are rich in vitamins.<br>→ 오렌지 <b>같은</b> 과일들"},
+
+{t:"r", title:"with ~ 는 주어를 꾸며요!", html:"<div class='was'>문제: People with a lot of experience will get better jobs. 해석하기<br>아윤이: 이 문제를 건너뛰었어요</div>with a lot of experience(많은 경험을 가진)는 <b>People을 꾸미는 말</b>이에요. [People (with a lot of experience)] <b>will get</b> better jobs → '<b>경험이 많은 사람들은</b> 더 좋은 직업을 얻을 것이다'. 괄호로 묶고 해석하면 쉬워요!"},
+
+{t:"q", q:"다음 문장의 알맞은 해석은?\nPeople with a lot of experience will get better jobs.", choices:["사람들은 경험과 함께 좋은 직업을 얻는다.","경험이 많은 사람들은 더 좋은 직업을 얻을 것이다.","사람들은 직업을 얻으려고 많은 경험을 한다.","좋은 직업은 사람들에게 많은 경험을 준다."], a:1, exp:"with a lot of experience는 People을 꾸며요 → '경험이 많은 사람들'. will get은 '얻을 것이다'(미래)! 주어 꾸미개를 괄호로 묶으면 해석이 술술 풀려요."},
+
+{t:"q", q:"다음 문장의 알맞은 해석은?\nThe boy with a blue cap is my brother.", choices:["그 소년은 파란 모자와 함께 내 동생이다.","파란 모자를 쓴 소년이 내 동생이다.","내 동생은 파란 모자를 샀다.","그 소년이 내 동생에게 파란 모자를 주었다."], a:1, exp:"with a blue cap(파란 모자를 쓴)이 The boy를 꾸며요! [The boy (with a blue cap)] is my brother. 'A와 함께'가 아니라 'A를 가진/쓴'으로 해석하는 것이 포인트!"},
+
+{t:"r", title:"콤마 사이는 설명 카드!", html:"<div class='was'>문제: My best friend, Sally, likes a boy from our school. 해석하기<br>아윤이의 답: 해석이 뒤섞였어요</div>콤마 사이에 낀 말은 <b>바로 앞 명사를 설명하는 카드</b>예요! My best friend<b>, Sally,</b> = '내 가장 친한 친구<b>인</b> 샐리'. 주어는 샐리 한 명이에요. → 내 가장 친한 친구인 샐리는 우리 학교의 한 소년을 좋아한다."},
+
+{t:"q", q:"다음 문장의 알맞은 해석은?\nLiam, my favorite movie star, sang a song for his fans.", choices:["리암과 내가 좋아하는 영화배우가 팬들을 위해 노래했다.","내가 가장 좋아하는 영화배우인 리암이 팬들을 위해 노래했다.","리암이 좋아하는 영화배우에게 노래를 불러 주었다.","팬들이 영화배우 리암의 노래를 좋아했다."], a:1, exp:"콤마 사이 my favorite movie star는 Liam을 설명하는 카드! '영화배우인 리암' 한 사람이에요. 두 사람이라고 착각하지 않는 것이 포인트랍니다."},
+
+{t:"q", q:"다음 문장의 알맞은 해석은?\nMy best friend, Sally, likes a boy from our school.", choices:["내 가장 친한 친구인 샐리는 우리 학교의 한 소년을 좋아한다.","샐리와 내 친한 친구는 소년을 좋아한다.","우리 학교의 한 소년은 샐리를 좋아한다.","내 친한 친구 샐리는 우리 학교에서 온 소년이다."], a:0, exp:"My best friend = Sally, 같은 사람! from our school(우리 학교의)은 a boy를 꾸며요. '샐리가 소년을 좋아한다'는 방향도 꼭 확인해요 (소년이 샐리를 좋아하는 게 아니에요!)."},
+
+{t:"r", title:"이 단어들, 오늘 내 것으로!", html:"<div class='was'>어휘 테스트에서 놓친 단어들:<br>자연스럽게(?), 야생의(?), 증가시키다(in chess ✕), far(털 ✕), as a result(?)</div>· <b>naturally</b> = 자연스럽게<br>· <b>wild</b> = 야생의, 사나운<br>· <b>increase</b> = 증가시키다 (in chess 아니에요!)<br>· <b>far</b> = 멀리<br>· <b>as a result</b> = 그 결과<br>· <b>knight</b> = 기사<br>소리 내어 세 번씩 읽고 문제로 확인해요!"},
+
+{t:"q", q:"'야생의'를 뜻하는 단어는?", choices:["wild","wide","world","mild"], a:0, exp:"wild = 야생의, 사나운! wild ancestors(야생의 조상들)처럼 써요. wide(넓은), world(세계), mild(순한)와 헷갈리지 않게 소리 내어 읽어봐요: '와일드'!"},
+
+{t:"q", q:"'as a result'의 뜻은?", choices:["그 결과","예를 들어","그러나","처음에는"], a:0, exp:"as a result = 그 결과! result가 '결과'라는 뜻이에요. '예를 들어'는 for example, '그러나'는 but이랍니다. increase(증가시키다), far(멀리)도 같이 복습!"},
+
+{t:"r", title:"빈칸 어휘는 문장 전체 해석부터!", html:"<div class='was'>문제: The company ___s computer software. (보기: different / choose / remember / without / produce)<br>아윤이의 답: choose</div>빈칸 문제는 <b>문장 전체를 해석</b>한 다음 골라요. '회사는 컴퓨터 소프트웨어를 ___한다' → 고른다(choose)보다 <b>만든다(produce)</b>가 자연스럽죠! 그리고 <b>be different from</b> = '~와 다르다' — Baduk is different from chess(바둑은 체스와 다르다)."},
+
+{t:"q", q:"빈칸에 가장 알맞은 것은?\nThe company ___s computer software.", choices:["produce","choose","remember","become"], a:0, exp:"'회사는 컴퓨터 소프트웨어를 만든다(생산한다)' → produces! choose(고르다)를 넣으면 회사가 소프트웨어를 고르기만 한다는 어색한 뜻이 돼요. 전체 해석 → 자연스러운 동사 고르기!"},
+
+{t:"q", q:"빈칸에 가장 알맞은 것은?\nBaduk is ___ from chess.", choices:["different","difficult","same","far"], a:0, exp:"be different from = '~와 다르다'! 바둑은 체스와 다르다. 교재에 직접 필기했던 'A is different from B' 표현이에요. different(다른)와 difficult(어려운)를 꼭 구분해요!"}
+
+]}
+];
+
+/* ─── 엔진 ─── */
+var LSKEY = "oayoon-clinic-20260729";
+var TOTALQ = 0;
+SECTIONS.forEach(function(sec){ sec.items.forEach(function(it){ if(it.t==="q"){ it.no = ++TOTALQ; } }); });
+
+var S = null;
+function $(id){ return document.getElementById(id); }
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem(LSKEY)); }catch(e){ return null; } }
+function freshState(name){
+  return { name:name, si:0, ii:0, phase:"item", answers:{}, perms:{}, secDur:[0,0,0], lastTs:Date.now(), sent:{}, doneAll:false };
+}
+function tick(){
+  var now = Date.now();
+  var gap = (now - (S.lastTs||now)) / 1000;
+  if(gap > 0 && gap < 180){ S.secDur[S.si] += gap; }
+  S.lastTs = now;
+}
+function shuffle(arr){
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+  return arr;
+}
+function permFor(item){
+  if(item.noshuffle){ return item.choices.map(function(_,i){return i;}); }
+  if(!S.perms[item.no]){ S.perms[item.no] = shuffle(item.choices.map(function(_,i){return i;})); }
+  return S.perms[item.no];
+}
+var CIRC = ["①","②","③","④","⑤"];
+function secQs(si){ return SECTIONS[si].items.filter(function(it){return it.t==="q";}); }
+
+function setProgress(){
+  var items = SECTIONS[S.si].items;
+  var show = S.phase==="item";
+  $("pbar").style.display = show ? "block" : "none";
+  if(show){ $("pfill").style.width = Math.round(100*S.ii/items.length)+"%"; }
+}
+
+function render(){
+  tick(); save(); setProgress();
+  if(S.phase==="item"){
+    var items = SECTIONS[S.si].items;
+    if(S.ii >= items.length){ endSection(); return; }
+    renderItem(items[S.ii]);
+  } else if(S.phase==="secresult"){ renderSecResult(); }
+  else if(S.phase==="alldone"){ renderAllDone(); }
+  window.scrollTo(0,0);
+}
+
+function renderItem(it){
+  var sec = SECTIONS[S.si];
+  var h = "<div class='card'><span class='secbadge'>"+sec.title+"</span>";
+  if(it.t==="c"){
+    h += "<span class='tag concept'>💡 개념 충전</span><h2>"+it.title+"</h2><div class='concept-body'>"+it.html+"</div>";
+    h += "<button class='btn' id='nextbtn' onclick='nextItem()'>이해했어요! 다음 →</button>";
+  } else if(it.t==="r"){
+    h += "<span class='tag reason'>📌 다시 보는 문제</span><h2>"+it.title+"</h2><div class='reason-body'>"+it.html+"</div>";
+    h += "<button class='btn' id='nextbtn' onclick='nextItem()'>알겠어요! 문제 풀기 →</button>";
+  } else {
+    var perm = permFor(it);
+    h += "<span class='tag qtag'>문제 "+it.no+" / "+TOTALQ+"</span>";
+    if(it.p){ h += "<div class='passage'>"+it.p+"</div>"; }
+    h += "<div class='qtext'>"+it.q+"</div><div class='choices' id='choices'>";
+    perm.forEach(function(orig, pos){
+      h += "<button onclick='choose("+pos+")'><span class='cnum'>"+CIRC[pos]+"</span>"+it.choices[orig]+"</button>";
+    });
+    h += "</div>";
+    if(it.note){ h += "<div class='note'>"+it.note+"</div>"; }
+  }
+  h += "</div>";
+  $("app").innerHTML = h;
+}
+
+var advancing = false;
+function choose(pos){
+  if(advancing) return;
+  var it = SECTIONS[S.si].items[S.ii];
+  if(it.t!=="q" || S.answers[it.no]) return;
+  advancing = true;
+  var perm = permFor(it);
+  var orig = perm[pos];
+  var ok = (orig === it.a);
+  S.answers[it.no] = { c: it.choices[orig], ok: ok };
+  tick(); save();
+  var btns = $("choices").querySelectorAll("button");
+  btns[pos].classList.add(ok ? "sel-ok" : "sel-no");
+  setTimeout(function(){ advancing=false; nextItem(); }, 250);
+}
+function nextItem(){ S.ii++; render(); }
+
+function endSection(){
+  S.phase = "secresult"; tick();
+  var si = S.si, sec = SECTIONS[si], qs = secQs(si);
+  if(!S.sent[sec.id]){
+    S.sent[sec.id] = true; save();
+    try{
+      engfitSubmit({
+        quizId: "clinic-oayoon-0729-" + sec.id,
+        quizTitle: "오아윤 오답 클리닉 7/29 " + sec.short,
+        student: S.name,
+        score: qs.filter(function(q){ return S.answers[q.no] && S.answers[q.no].ok; }).length,
+        total: qs.length,
+        wrong: qs.filter(function(q){ return !S.answers[q.no] || !S.answers[q.no].ok; }).map(function(q){ return q.no; }),
+        durationSec: Math.round(S.secDur[si]),
+        detail: qs.map(function(q){ var a=S.answers[q.no]||{}; return { no:q.no, ok:!!a.ok, chosen:a.c||"-", answer:q.choices[q.a] }; })
+      });
+    }catch(e){}
+  }
+  save(); render();
+}
+
+function copyText(si){
+  var sec = SECTIONS[si], qs = secQs(si);
+  var score = qs.filter(function(q){ return S.answers[q.no] && S.answers[q.no].ok; }).length;
+  var wrong = qs.filter(function(q){ return !S.answers[q.no] || !S.answers[q.no].ok; }).map(function(q){ return q.no+"번"; });
+  var m = Math.floor(S.secDur[si]/60), s = Math.round(S.secDur[si]%60);
+  return "[영핏 오답 클리닉] " + S.name + "\n" + sec.title + "\n점수: " + score + " / " + qs.length +
+         "\n다시 볼 문제: " + (wrong.length ? wrong.join(", ") : "없음! 🎉") +
+         "\n풀이 시간: " + m + "분 " + s + "초\n- 영핏 지나티처 오답 클리닉";
+}
+function doCopy(txt, btnId){
+  function done(){ var b=$(btnId); if(b){ b.textContent="복사 완료! 지나티처에게 붙여넣기 해주세요 ✓"; } }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done();
+  }
+}
+function copySec(){ doCopy(copyText(S.si), "copybtn"); }
+
+function renderSecResult(){
+  var si = S.si, sec = SECTIONS[si], qs = secQs(si);
+  var score = qs.filter(function(q){ return S.answers[q.no] && S.answers[q.no].ok; }).length;
+  var last = (si === SECTIONS.length-1);
+  var cheer = score===qs.length ? "완벽해요! 전부 다 맞았어요 🎉" : (score>=qs.length*0.7 ? "잘했어요! 조금만 더 다듬으면 완벽! 💪" : "끝까지 푼 것만으로도 최고예요! 해설로 한 번 더 다져요 🌱");
+  var h = "<div class='card center'><span class='secbadge'>"+sec.title+" 완료!</span>";
+  h += "<div class='big'>"+score+" / "+qs.length+"</div><div class='sub'>"+cheer+"</div>";
+  h += "<div class='copybox'>"+copyText(si).replace(/\n/g,"<br>")+"</div>";
+  h += "<button class='btn ghost' id='copybtn' onclick='copySec()'>📋 결과 복사해서 지나티처에게 카톡 보내기</button>";
+  h += "<button class='btn' id='nextbtn' onclick='"+(last?"finishAll()":"nextSection()")+"'>"+(last?"전체 결과 보기 →":"다음 영역 시작! →")+"</button>";
+  h += "</div><h2 style='margin:22px 0 10px'>📖 해설 한눈에 보기</h2>";
+  qs.forEach(function(q){
+    var a = S.answers[q.no]||{};
+    h += "<div class='review'>";
+    h += "<div class='rq'>"+q.no+". "+q.q.replace(/\n/g,"<br>")+"</div>";
+    if(q.p){ h += "<div class='passage' style='font-size:13px'>"+q.p+"</div>"; }
+    h += "<div>내가 고른 답: <span class='rmark "+(a.ok?"o":"x")+"'>"+(a.c||"-")+" "+(a.ok?"○":"→ 다시 보기")+"</span></div>";
+    if(!a.ok){ h += "<div>정답: <b>"+q.choices[q.a]+"</b></div>"; }
+    h += "<div class='rexp'>"+q.exp+"</div></div>";
+  });
+  $("app").innerHTML = h;
+}
+
+function nextSection(){ S.si++; S.ii=0; S.phase="item"; S.lastTs=Date.now(); save(); render(); }
+
+function finishAll(){ S.phase="alldone"; S.doneAll=true; save(); render(); }
+function copyAll(){
+  var t = "[영핏 오답 클리닉 전체 완료] " + S.name + "\n";
+  SECTIONS.forEach(function(sec,si){
+    var qs = secQs(si);
+    var sc = qs.filter(function(q){ return S.answers[q.no] && S.answers[q.no].ok; }).length;
+    t += sec.title + ": " + sc + "/" + qs.length + "\n";
+  });
+  t += "- 영핏 지나티처 오답 클리닉";
+  doCopy(t, "copyallbtn");
+}
+function renderAllDone(){
+  var h = "<div class='card center'><h1>🏆 전체 완료!</h1><div class='sub'>"+S.name+" 학생, 세 영역을 모두 끝냈어요!<br>기초를 이렇게 차근차근 다지는 모습, 정말 멋져요.</div>";
+  SECTIONS.forEach(function(sec,si){
+    var qs = secQs(si);
+    var sc = qs.filter(function(q){ return S.answers[q.no] && S.answers[q.no].ok; }).length;
+    h += "<div style='font-size:15px;margin:4px 0'>"+sec.title+" — <b>"+sc+" / "+qs.length+"</b></div>";
+  });
+  h += "<button class='btn ghost' id='copyallbtn' onclick='copyAll()' style='margin-top:14px'>📋 전체 결과 복사해서 지나티처에게 보내기</button>";
+  h += "<div class='note'>복사한 결과를 지나티처에게 카톡으로 보내 주세요!</div></div>";
+  $("app").innerHTML = h;
+}
+
+function renderStart(){
+  $("pbar").style.display="none";
+  var h = "<div class='card'><h1>오아윤 오답 클리닉 🌱</h1>";
+  h += "<div class='sub'>7월 29일 · 세 영역으로 기초 완전 정복!<br>① 명사와 개수 세기 ② a/an과 문장 만들기 ③ 독해와 어휘<br><br>개념 카드 → 다시 보는 문제 → 연습 문제 순서로 진행돼요.<br>중간에 꺼져도 <b>이어하기</b>가 되니까 걱정 마세요!</div>";
+  h += "<div style='font-weight:700'>이름을 입력해야 시작할 수 있어요</div>";
+  h += "<input type='text' id='nameinput' placeholder='이름을 입력하세요' oninput='onName()'>";
+  h += "<button class='btn' id='startbtn' disabled onclick='startQuiz()'>시작하기!</button></div>";
+  $("app").innerHTML = h;
+}
+function onName(){ $("startbtn").disabled = $("nameinput").value.trim().length < 2; }
+function startQuiz(){
+  var name = $("nameinput").value.trim();
+  if(name.length < 2) return;
+  S = freshState(name); save(); render();
+}
+function renderResume(saved){
+  $("pbar").style.display="none";
+  var h = "<div class='card center'><h2>다시 왔네요, "+saved.name+" 학생! 👋</h2>";
+  h += "<div class='sub'>지난번에 풀던 기록이 있어요.<br>이어서 할까요, 처음부터 다시 할까요?</div>";
+  h += "<button class='btn' onclick='resumeQuiz()'>이어서 하기 →</button>";
+  h += "<button class='btn ghost' onclick='restartQuiz()'>처음부터 다시 하기</button></div>";
+  $("app").innerHTML = h;
+}
+function resumeQuiz(){ S = loadSaved(); S.lastTs = Date.now(); render(); }
+function restartQuiz(){ try{ localStorage.removeItem(LSKEY); }catch(e){} renderStart(); }
+
+document.addEventListener("keydown", function(e){
+  var n = parseInt(e.key, 10);
+  if(n >= 1 && n <= 5){
+    var box = $("choices");
+    if(box){ var btns = box.querySelectorAll("button"); if(btns[n-1]) btns[n-1].click(); }
+  } else if(e.key === "Enter"){
+    var nb = $("nextbtn"); if(nb) nb.click();
+    var sb = $("startbtn"); if(sb && !sb.disabled) sb.click();
+  }
+});
+
+(function init(){
+  var saved = loadSaved();
+  if(saved && saved.name && !saved.doneAll && (saved.si > 0 || saved.ii > 0)){ renderResume(saved); }
+  else { renderStart(); }
+})();
+</script>
+</body>
+</html>
